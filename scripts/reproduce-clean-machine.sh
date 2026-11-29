@@ -55,7 +55,7 @@ END=$(date +%s)
 
 HASH="$(grep -oE '[0-9a-f]{64}' "$LOG" | tail -1 || true)"
 NODEV="$(grep -E '^node: ' "$LOG" | tail -1 | cut -d' ' -f2 || true)"
-GNOV="$(grep -E '^gno: ' "$LOG" | tail -1 | cut -d' ' -f2- || true)"
+GNOV="$(grep -E '^gno: ' "$LOG" | head -1 | cut -d' ' -f2- || true)"
 OSV="$(grep -E '^os: ' "$LOG" | tail -1 | cut -d' ' -f2- || true)"
 
 cat <<EOF
