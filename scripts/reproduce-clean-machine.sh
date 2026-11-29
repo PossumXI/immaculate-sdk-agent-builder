@@ -15,9 +15,11 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# Docker Desktop on Windows rejects an MSYS path (/c/...) as a build context.
+# Docker Desktop on Windows rejects an MSYS path (/c/...) as a build context, and
+# this git rejects one for -C. Use a native path for both.
+REPO_NATIVE="$(cygpath -m "$REPO" 2>/dev/null || echo "$REPO")"
 REPO_DOCKER="$(cygpath -w "$REPO" 2>/dev/null || echo "$REPO")"
-COMMIT="${1:-$(git -C "$REPO" rev-parse HEAD)}"
+COMMIT="${1:-$(git -C "$REPO_NATIVE" rev-parse HEAD)}"
 IMAGE="${IMAGE:-immaculate-verify}"
 LOG="${LOG:-$REPO/experiments/clean-machine-run.log}"
 MD="${MD:-$REPO/experiments/verified-reproduction.md}"
@@ -26,7 +28,7 @@ command -v docker >/dev/null 2>&1 || { echo "docker is required" >&2; exit 1; }
 
 # The build context is the working tree, so an uncommitted change would make the
 # run describe a tree that is not the commit. Refuse that unless ALLOW_DIRTY=1.
-DIRTY="$(git -C "$REPO" status --porcelain | grep -v 'experiments/clean-machine-run.log' || true)"
+DIRTY="$(git -C "$REPO_NATIVE" status --porcelain | grep -v 'experiments/clean-machine-run.log' || true)"
 if [ -n "$DIRTY" ] && [ "${ALLOW_DIRTY:-0}" != "1" ]; then
   echo "working tree is dirty; commit first, or set ALLOW_DIRTY=1" >&2
   echo "$DIRTY" | head -10 >&2

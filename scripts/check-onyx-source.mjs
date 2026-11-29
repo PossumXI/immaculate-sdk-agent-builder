@@ -99,8 +99,15 @@ async function main(argv = process.argv.slice(2)) {
     const files = await listFiles(chainPath);
     for (const file of files) {
       if (!file.endsWith('.gno') && file !== 'gnomod.toml') continue;
-      const onChain = stripDeployMeta(file, fold(await fetchFile(chainPath, file))).split(namespace).join('arobi');
-      const inRepo = stripDeployMeta(file, fold(gitShow(commit, path.posix.join(relBase, file))));
+      // The deploy script rewrites `gno.land/{p,r}/arobi/<x>` to
+      // `gno.land/{p,r}/<namespace>/<x>/<version>` and drops *_test.gno. Undo both
+      // on the on-chain text so a deployed tree compares equal to a checkout.
+      const normalize = (s) => {
+        let t = stripDeployMeta(file, fold(s)).split(namespace).join('arobi');
+        return suffix ? t.split(suffix).join('') : t;
+      };
+      const onChain = normalize(await fetchFile(chainPath, file));
+      const inRepo = normalize(gitShow(commit, path.posix.join(relBase, file)));
       results.push({
         path: `${chainPath}/${file}`,
         bytes: Buffer.byteLength(onChain),

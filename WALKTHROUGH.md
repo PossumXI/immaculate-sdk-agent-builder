@@ -72,6 +72,9 @@ node scripts/check-onyx-source.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762q
 Checked 2026-11-29: all 14 on-chain files (`r/assurance` + `p/assurance`) are byte-identical to `7ecbfa4` — the
 2026-11-23 submission. Note the ABCI query path is `vm/qfile`, with no leading slash; `/vm/qfile` panics.
 
+The `/v2` set under `g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak` is `ACTIVE` (block 1,488,491). All 17 of its files match
+`859abc9` (current `main`) with `--suffix /v2`, which undoes the `deploy-onyx.sh` path rewrites.
+
 ---
 
 ## 3. Scope, Attribution, & Product Boundaries
