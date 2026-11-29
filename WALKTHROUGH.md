@@ -15,6 +15,10 @@ bash scripts/reproduce.sh
 # Option B — Hermetic Linux container reproduction
 docker build -t immaculate-verify .
 docker run --rm immaculate-verify
+
+# Option C — Clean machine: --no-cache build (Gno v1.8.0 compiled from source),
+# pinned Node, and the commit/versions/results hash recorded for the record
+scripts/reproduce-clean-machine.sh
 ```
 
 ### What `reproduce.sh` Runs & Checks
@@ -25,10 +29,10 @@ docker run --rm immaculate-verify
    - `bash scripts/run-gno-tests.sh` (`gno lint` = 0 diagnostics across all packages/realms; unit tests across `p/arobi/signals`, `p/arobi/assurance`, `r/arobi/assurance`, `r/arobi/effects`, and `examples/`).
    - `node scripts/run-effects-txtars.mjs` (runs the 6 end-to-end `testdata/*.txtar` partial-effect scenarios on `gno`, verifying computed closes, single-use `IRREVERSIBLE` human holds, retry idempotence, and read-back compensation).
 3. **Pre-Registered Deterministic Benchmarks (`E1–E14`, `27/27` verdicts):**
-   - `node experiments/run_experiments.mjs && node experiments/check-verdicts.mjs`
+   - `node experiments/run_experiments.mjs && node experiments/check-verdicts.mjs` (needs a `gno` binary — put it on `PATH` or set `GNO_BIN`/`GNO_SRC`; `scripts/reproduce.sh` sets this up)
    - Confirms bit-exact cross-language RFC 6962 `GOLDEN_ROOT = 0063b52374e4586986e90d50fd5b6cdd3615a94b63d98cd639fa1ee771555443`.
 4. **AVL Flat-Gas Anchor Curve (`17.8×` gas reduction at `1,000` anchors):**
-   - `node bench/gas/gas-curve.mjs` (re-derives the `523.9M → 29.5M` gas improvement from replacing flat slices with Gno AVL trees and running counters).
+   - `node bench/gas/gas-curve.mjs run.log after.json` (re-derives the `523.9M → 29.5M` gas improvement from replacing flat slices with Gno AVL trees and running counters). `run.log` is the `-test.v` output described in `bench/gas/README.md`, which also covers regenerating the `.txtar` it reads.
 
 Both **Ubuntu (`gno-tests`)** and **Windows (`gno-tests-windows`)** GitHub Actions jobs run this exact pipeline on every push and pull request (`.github/workflows/verify.yml`).
 
@@ -52,6 +56,24 @@ node scripts/check-onyx-status.mjs --namespace g1jkstuy23a8e44jvdjajc5gjjry9vwev
 - `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2`: `ACTIVE` (realm, deployed at height 1,450,926): https://onyx.testnets.gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2
 - The first submission (the 2026-11-23 code, unversioned paths) stays live under an earlier namespace. A Gno path is
   immutable once submitted, so the current code is the `/v2` set above (`scripts/deploy-onyx.sh`).
+
+### Pinning the deployed source to a commit
+
+`vm/qrender` panics the Onyx node (`std.InternalError`, `vm/handler.go:145`), so the realm is compared by source
+instead: `vm/qfile` returns each file and `scripts/check-onyx-source.mjs` diffs it against a commit, rewriting the
+deployed namespace back to `arobi`, folding CRLF, and ignoring the deployment's `[addpkg]` metadata block.
+
+```bash
+node scripts/check-onyx-status.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t
+node scripts/check-onyx-source.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t \
+                                  --commit 7ecbfa4e076f71f284a547487e1fab70eb494454
+```
+
+Checked 2026-11-29: all 14 on-chain files (`r/assurance` + `p/assurance`) are byte-identical to `7ecbfa4` — the
+2026-11-23 submission. Note the ABCI query path is `vm/qfile`, with no leading slash; `/vm/qfile` panics.
+
+The `/v2` set under `g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak` is `ACTIVE` (block 1,488,491). All 17 of its files match
+`859abc9` (current `main`) with `--suffix /v2`, which undoes the `deploy-onyx.sh` path rewrites.
 
 ---
 

@@ -6,7 +6,7 @@ run (`Dockerfile`, Linux containers) and the project's Ubuntu CI jobs.
 
 | Stage | Command | Result |
 | --- | --- | --- |
-| Node modules | `node --test verifier adapters mcp` | **9/9 pass** |
+| Node modules | `node --test verifier adapters mcp` | **19/19 pass** |
 | Gno lint + unit tests | `bash scripts/run-gno-tests.sh` | **42/42 pass**, lint clean, 4/4 packages `ok` |
 | Experiments E1–E14 | `node experiments/run_experiments.mjs` | exit `0`, **27/27 verdicts expected** |
 | Golden root | `GOLDEN_ROOT` | `0063b523…` **matches bit-for-bit** |
@@ -32,3 +32,31 @@ rejected.
 > demonstrates reproducibility and internal consistency on the host above — not
 > independent validation of the scientific claims. Measured gas counters drift by
 > ~`480` units between runs; treat gas figures as indicative rather than exact.
+
+---
+
+## 7. Clean Machine — `scripts/reproduce-clean-machine.sh`
+
+A run on a machine with nothing preinstalled. The image is built with
+`--no-cache`, so **Gno v1.8.0 is cloned and compiled from source on every run**,
+and the final stage is a pinned Node 22 base — no build cache, no preinstalled
+`gno`. The script refuses a dirty working tree, because the build context *is* the
+tree: the commit it records is the commit it tested.
+
+| | |
+| --- | --- |
+| Commit | `e5b783fa652fafae17fb85543cefe7e1c2434fa2` |
+| OS | Debian GNU/Linux 12 (bookworm) |
+| Node | `v22.23.5` |
+| Gno | built from tag `v1.8.0` (binary reports `gno version: develop`) |
+| Wall time | `148s` for the build plus every stage |
+| `sha256(experiments/results.json)` | `877610d7cf10e4c364a6727942cc171328a1b6e4b6f1168c330c582ab623049e` |
+| Result | **all stages pass** |
+
+```bash
+scripts/reproduce-clean-machine.sh          # defaults to HEAD
+```
+
+Raw log: `experiments/clean-machine-run.log`. Same command as Option C in
+`WALKTHROUGH.md` §1. The run reproduces `GOLDEN_ROOT =
+0063b52374e4586986e90d50fd5b6cdd3615a94b63d98cd639fa1ee771555443` bit-for-bit.
