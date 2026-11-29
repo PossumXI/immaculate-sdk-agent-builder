@@ -3,7 +3,12 @@
 import fs from 'node:fs';
 
 const [log, outJson] = process.argv.slice(2);
-const lines = fs.readFileSync(log, 'utf8').split(/\r?\n/u);
+if (!log) {
+  console.error('usage: node gas-curve.mjs <testscript run.log> [out.json]');
+  console.error('the log is the -test.v output described in bench/gas/README.md');
+  process.exit(2);
+}
+const lines = fs.readFileSync(log, "utf8").split(/\r?\n/u);
 const gas = [];
 let current = null;
 for (const line of lines) {
