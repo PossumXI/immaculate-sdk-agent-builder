@@ -53,7 +53,8 @@ test('Immaculate MCP stdio server runs governed execution, memory quarantine, hy
     assert.equal(init.result.serverInfo.name, 'immaculate-sdk-agent-mcp');
 
     const list = await client.call('tools/list');
-    assert.equal(list.result.tools.length, 12);
+    assert.equal(list.result.tools.length, 13);
+    assert.ok(list.result.tools.some((t) => t.name === 'gatahub_search'));
 
     // 1. Seed 1 trusted memory, block a k=1->k=2 cold-start poison injection (E6b), then seed 2nd clean + block post-boot poison.
     const m1 = await client.call('tools/call', {
