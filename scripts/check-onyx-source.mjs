@@ -2,10 +2,11 @@
 /**
  * Live-realm source check (issue #22).
  *
- *   node scripts/check-onyx-source.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t \
- *                                     --commit 7ecbfa4e076f71f284a547487e1fab70eb494454
  *   node scripts/check-onyx-source.mjs --namespace g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak \
  *                                     --commit <sha> --suffix /v2
+ *   (v1, 2026-11-23 submission - historical:)
+ *   node scripts/check-onyx-source.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t \
+ *                                     --commit 7ecbfa4e076f71f284a547487e1fab70eb494454
  *
  * Pulls the realm and package source files from the live chain over RPC
  * (`vm/qfile`) and confirms the bytes on chain are the bytes of a commit in this

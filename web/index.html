@@ -182,9 +182,9 @@
       <div class="card">
         <h2>Build Adena /vm.m_call Transaction</h2>
         <label>Assurance Realm Path</label>
-        <input id="realmPath" value="gno.land/r/g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t/assurance" />
+        <input id="realmPath" value="gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2" />
         <label>Caller Address</label>
-        <input id="callerAddr" value="g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t" />
+        <input id="callerAddr" value="g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak" />
         <label>Agent ID</label>
         <input id="agentId" value="demo-familiar" />
         <button id="btnAnchorTx" class="action">Build AnchorCheckpoint Tx (0.001 GNOT)</button>
@@ -461,7 +461,7 @@
     const rpc = $('rpcUrl').value.trim().replace(/\/$/, '');
     try {
       const st = await (await fetch(`${rpc}/status`)).json();
-      const ns = 'g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t';
+      const ns = 'g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak';
       const qInert = async (prefix) => {
         const b64 = btoa(`gno.land/${prefix}/${ns}`);
         const j = await (await fetch(`${rpc}/abci_query?path=%22vm/qinertpaths%22&data=%22${encodeURIComponent(b64)}%22`)).json();
