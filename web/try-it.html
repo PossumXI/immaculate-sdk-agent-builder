@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Try it — Govern an agent action on gno.land · Immaculate SDK</title>
+<meta name="description" content="Search tells agents what's on gno.land. Immaculate is the authorization and evidence gate that decides whether an agent may act, and leaves a proof on Onyx. Govern one action here, in 10 seconds, no wallet, no key." />
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #15151f; color: #f4f4fb; }
+  a { color: #2de2ff; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  .stripe { height: 6px; background: linear-gradient(90deg, #ff2d95, #ffe34d, #2de2ff, #5cff7a); border-radius: 3px; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 18px 0 6px; }
+  h1 .spectrum { background: linear-gradient(90deg, #ff2d95, #ffe34d, #2de2ff, #5cff7a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 1.25rem; margin: 34px 0 8px; }
+  p.lede { font-size: 1.1rem; color: #cfcfe0; margin: 6px 0 18px; }
+  .card { background: #1e1e2b; border: 1px solid #34344a; border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button { cursor: pointer; border: 0; border-radius: 9px; padding: 12px 18px; font-size: 1rem; font-weight: 650; }
+  button.action { background: #5cff7a; color: #101018; }
+  button.secondary { background: #2b2b3d; color: #f4f4fb; border: 1px solid #4a4a63; }
+  button.danger { background: #ff2d95; color: #fff; }
+  button:disabled { opacity: .55; cursor: wait; }
+  input[type=text], textarea, select { width: 100%; background: #12121c; color: #f4f4fb; border: 1px solid #4a4a63; border-radius: 8px; padding: 10px 12px; font: 1rem/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+  textarea { min-height: 180px; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  pre { background: #12121c; border: 1px solid #34344a; border-radius: 8px; padding: 12px; overflow: auto; font-size: .85rem; max-height: 320px; }
+  .verdict { font-size: 1.4rem; font-weight: 800; }
+  .verdict.allow { color: #5cff7a; }
+  .verdict.deny { color: #ff2d95; }
+  .muted { color: #9d9db8; font-size: .92rem; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9rem; word-break: break-all; }
+  .pill { display: inline-block; background: #2b2b3d; border: 1px solid #4a4a63; border-radius: 999px; padding: 2px 10px; font-size: .85rem; margin: 2px 4px 2px 0; }
+  .ok { color: #5cff7a; } .bad { color: #ff5c7a; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: #2de2ff; }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  footer { margin-top: 40px; color: #9d9db8; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stripe" aria-hidden="true"></div>
+  <h1><span class="spectrum">Immaculate</span> SDK — try it in 10 seconds</h1>
+  <p class="lede">Search tells agents what&rsquo;s on gno.land. Immaculate is the authorization and evidence gate that decides whether an agent may act, and leaves a proof on Onyx.</p>
+  <p class="lede"><strong>One useful thing, right now:</strong> govern an agent action on the live Onyx realm and get a verifiable evidence bundle. No wallet. No key. No signup. Nothing is written on chain by this page — the action is governed and evidenced locally; anchoring it on chain is your signed transaction, built for you, never submitted by us.</p>
+
+  <div class="card" id="liveCard">
+    <h2 style="margin-top:0">Live on Onyx-1, right now</h2>
+    <div id="liveStatus" class="muted">Checking the live Onyx realms&hellip;</div>
+    <p class="muted" style="margin-bottom:0">Realm under test:
+      <a class="mono" href="https://onyx.testnets.gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2">gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2</a><br />
+      Demo agent: <span class="mono">arobi-demo-agent</span> &middot; Checkpoint: <span class="mono">#1</span> &middot;
+      <a href="https://onyx.testnets.gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2">effects/v2 realm</a>
+    </p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Step 1 — Govern an action</h2>
+    <p>Action <code>query_balance</code> on the assurance realm, budget 1,000 ugnot. It is on the allowlist and under the budget cap, so policy says <strong>ALLOW</strong>.</p>
+    <div class="row">
+      <button class="action" id="btnGovern">Govern this action</button>
+      <button class="secondary" id="btnDeny">Try one that gets denied</button>
+    </div>
+    <div id="governOut" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card" id="verifyCard" hidden>
+    <h2 style="margin-top:0">Step 2 — Verify the evidence bundle</h2>
+    <p class="muted">The bundle above is self-verifying: anyone can re-derive every digest and Merkle proof offline, without trusting this page or the server.</p>
+    <div class="row">
+      <button class="action" id="btnVerify">Verify this bundle</button>
+      <button class="secondary" id="btnTamper">Tamper 1 byte &amp; re-verify</button>
+    </div>
+    <div id="verifyOut" style="margin-top:14px"></div>
+    <details>
+      <summary>Show the evidence bundle JSON</summary>
+      <pre id="bundlePre"></pre>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Step 3 — Read the proof on Onyx</h2>
+    <p class="muted">The passport, checkpoint, and effects live on the Onyx v2 realms. Read them straight from the chain:</p>
+    <div class="row">
+      <button class="secondary" id="btnPassport">Read the demo passport</button>
+      <button class="secondary" id="btnCheckpoint">Read checkpoint #1</button>
+      <button class="secondary" id="btnEffect">Read effect #1</button>
+    </div>
+    <div id="onyxReadOut" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Discover a package, then govern a check on it</h2>
+    <p class="muted">Search finds packages by real on-chain use (via Gatahub, free, no key). Pick one, and Immaculate wraps the check in policy + evidence.</p>
+    <label for="searchQ">Search gno.land (Onyx testnet)</label>
+    <div class="row">
+      <input type="text" id="searchQ" value="assurance" style="flex:1" />
+      <button class="secondary" id="btnSearch">Search</button>
+    </div>
+    <div id="searchOut" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Use it from your own agent</h2>
+    <p class="muted">Hosted MCP, Streamable HTTP, 13 governed tools, no key. Add this to Gnosh or any MCP client:</p>
+    <pre id="gnoshPre">{"mcpServers":{"immaculate-sdk":{"type":"http","url":"https://ullumii.tech/api/v1/sdk-mcp"}}}</pre>
+    <div class="row">
+      <button class="secondary" id="btnCopyGnosh">Copy Gnosh config</button>
+      <a href="/api">Free public /api page &rarr;</a>
+      <a href="https://possumxi.github.io/immaculate-sdk-agent-builder/web/">Full playground &rarr;</a>
+    </div>
+    <p class="muted">Prefer stdio? <code>node mcp/immaculate-mcp-server.mjs --print-gnosh-mcp</code> prints the local one-liner. The deep README, benchmarks, and source are behind this page — this page is the 10-second version.</p>
+  </div>
+
+  <footer>
+    <span class="stripe" aria-hidden="true" style="display:block;margin-bottom:12px"></span>
+    Arobi Technology Alliance, Inc. &middot; <a href="https://ullumii.tech">ullumii.tech</a> &middot; mirror: <a href="https://aura-genesis.org">aura-genesis.org</a> &middot;
+    Source: <a href="https://github.com/PossumXI/immaculate-sdk-agent-builder">PossumXI/immaculate-sdk-agent-builder</a> (MIT) &middot;
+    Search by <a href="https://gnoland.gatahub.zone">Gatahub</a> &middot; <span id="apiBaseNote"></span>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  // API base: same host when served by the API host; override with ?api=https://host
+  // (GitHub Pages serves this page statically and points at the hosted API).
+  var params = new URLSearchParams(location.search);
+  var API_BASE = (params.get('api') || window.IMMACULATE_API_BASE || 'https://ullumii.tech').replace(/\/$/, '');
+  var REALM = 'gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2';
+  var GNOWEB = 'https://onyx.testnets.gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2';
+  document.getElementById('apiBaseNote').textContent = 'API: ' + API_BASE;
+  document.getElementById('gnoshPre').textContent = JSON.stringify({ mcpServers: { 'immaculate-sdk': { type: 'http', url: API_BASE + '/api/v1/sdk-mcp' } } });
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function show(el, html) { el.innerHTML = html; }
+  var lastBundle = null;
+
+  async function postMcp(method, mcpParams) {
+    var res = await fetch(API_BASE + '/api/v1/sdk-mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: mcpParams || {} }),
+    });
+    var text = await res.text();
+    if (!res.ok) throw new Error('MCP endpoint answered HTTP ' + res.status);
+    if (text.indexOf('event: message') === 0) {
+      var line = text.split('\n').filter(function (l) { return l.indexOf('data: ') === 0; })[0];
+      return JSON.parse(line.slice(6));
+    }
+    return JSON.parse(text);
+  }
+  async function callTool(name, args) {
+    var msg = await postMcp('tools/call', { name: name, arguments: args });
+    if (msg.error) throw new Error(msg.error.message || JSON.stringify(msg.error));
+    return msg.result.structuredContent;
+  }
+  async function getJson(path) {
+    var res = await fetch(API_BASE + path);
+    var j = await res.json().catch(function () { return null; });
+    if (!res.ok || !j) throw new Error((j && j.error) || ('HTTP ' + res.status));
+    return j;
+  }
+
+  // Live status on load.
+  getJson('/api/status').then(function (s) {
+    var rows = (s.paths || []).map(function (p) {
+      var st = p.status === 'ACTIVE' ? '<span class="ok">ACTIVE</span>' : '<span class="bad">' + esc(p.status) + '</span>';
+      var title = p.render && p.render.ok ? ' — ' + esc(p.render.title || '') : '';
+      return '<div>' + st + ' <span class="mono">' + esc(p.path) + '</span>' + title + ' <a href="' + esc(p.gnoweb) + '">gnoweb</a></div>';
+    }).join('');
+    show($('liveStatus'), '<div>Network <span class="mono">' + esc(s.chain.network) + '</span> · height <span class="mono">' + esc(s.chain.latestBlockHeight) + '</span></div>' + rows);
+  }).catch(function (e) {
+    show($('liveStatus'), '<span class="bad">Could not reach the live Onyx check (' + esc(e.message) + '). The realm links below still work — the chain is up at <a href="' + GNOWEB + '">gnoweb</a>.</span>');
+  });
+
+  function renderGovern(data) {
+    lastBundle = data.bundle || null;
+    $('verifyCard').hidden = false;
+    var verdict = data.allowed
+      ? '<span class="verdict allow">ALLOW</span> — policy passed, action executed.'
+      : '<span class="verdict deny">DENY</span> — fail-closed: ' + esc(data.reasonCode || 'refused') + '.';
+    show($('governOut'),
+      '<p>' + verdict + '</p>' +
+      '<p>Accumulator root <span class="mono">' + esc(data.accumulatorRoot || '') + '</span> · size <span class="mono">' + esc(data.accumulatorSize) + '</span> · bundle self-verifies: <strong>' + (data.verified ? '<span class="ok">YES</span>' : '<span class="bad">NO</span>') + '</strong></p>' +
+      '<p class="muted">Outcome: <span class="mono">' + esc(data.bundle && data.bundle.receipt ? data.bundle.receipt.outcome || '' : '') + '</span> · reason: <span class="mono">' + esc(data.reasonCode || '') + '</span></p>');
+    $('bundlePre').textContent = JSON.stringify(data.bundle || data, null, 2);
+    $('verifyOut').innerHTML = '';
+  }
+
+  $('btnGovern').onclick = function () {
+    var b = $('btnGovern'); b.disabled = true;
+    show($('governOut'), 'Governing&hellip;');
+    callTool('governed_execute', { action: 'query_balance', target: REALM, input: 'demo agent balance check', budgetUgnot: 1000 })
+      .then(renderGovern)
+      .catch(function (e) { show($('governOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); })
+      .finally(function () { b.disabled = false; });
+  };
+  $('btnDeny').onclick = function () {
+    var b = $('btnDeny'); b.disabled = true;
+    show($('governOut'), 'Governing&hellip;');
+    callTool('governed_execute', { action: 'transfer', target: REALM, input: 'not on the allowlist', budgetUgnot: 1000 })
+      .then(renderGovern)
+      .catch(function (e) { show($('governOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); })
+      .finally(function () { b.disabled = false; });
+  };
+
+  $('btnVerify').onclick = function () {
+    if (!lastBundle) { show($('verifyOut'), 'Govern an action first — there is no bundle to verify yet.'); return; }
+    show($('verifyOut'), 'Verifying&hellip;');
+    fetch(API_BASE + '/api/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bundle: lastBundle }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        show($('verifyOut'), j.verified
+          ? '<p class="verdict allow">VERIFIED ✓</p><p class="muted">Every digest and Merkle proof in the bundle re-derives. This proof stands on its own — no trust in this page or the server required.</p>'
+          : '<p class="verdict deny">NOT VERIFIED</p><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre>');
+      })
+      .catch(function (e) { show($('verifyOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); });
+  };
+  $('btnTamper').onclick = function () {
+    if (!lastBundle) { show($('verifyOut'), 'Govern an action first — there is no bundle to tamper with yet.'); return; }
+    var tampered = JSON.parse(JSON.stringify(lastBundle));
+    var s = JSON.stringify(tampered);
+    var i = Math.floor(s.length / 2);
+    s = s.slice(0, i) + (s[i] === 'a' ? 'b' : 'a') + s.slice(i + 1);
+    try { tampered = JSON.parse(s); } catch (e) { tampered = { _tampered: s.slice(0, 200) }; }
+    show($('verifyOut'), 'Verifying the tampered copy&hellip;');
+    fetch(API_BASE + '/api/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bundle: tampered }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        show($('verifyOut'), !j.verified
+          ? '<p class="verdict deny">TAMPER REJECTED ✓</p><p class="muted">One changed byte breaks the bundle — exactly as it should. A forgery cannot pass verification.</p>'
+          : '<p class="verdict deny">WARNING: tampered bundle still verifies — report this.</p><pre>' + esc(JSON.stringify(j, null, 2)) + '</pre>');
+      })
+      .catch(function (e) { show($('verifyOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); });
+  };
+
+  function readOnyx(kind, path) {
+    show($('onyxReadOut'), 'Reading from Onyx&hellip;');
+    getJson(path).then(function (j) {
+      show($('onyxReadOut'),
+        '<p><strong>' + esc(kind) + '</strong> · <a href="' + esc(j.gnoweb) + '">open on gnoweb</a></p><pre>' + esc(j.markdown || '') + '</pre>');
+    }).catch(function (e) { show($('onyxReadOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); });
+  }
+  $('btnPassport').onclick = function () { readOnyx('Passport: arobi-demo-agent', '/api/passport?agent=arobi-demo-agent'); };
+  $('btnCheckpoint').onclick = function () { readOnyx('Checkpoint #1', '/api/checkpoint?id=1'); };
+  $('btnEffect').onclick = function () { readOnyx('Effect #1', '/api/effect?id=1'); };
+
+  $('btnSearch').onclick = function () {
+    var q = $('searchQ').value.trim();
+    if (!q) return;
+    show($('searchOut'), 'Searching gno.land (Onyx testnet) via Gatahub&hellip;');
+    getJson('/api/search?q=' + encodeURIComponent(q) + '&net=test&n=8').then(function (j) {
+      if (!j.results || !j.results.length) { show($('searchOut'), 'No results for <span class="mono">' + esc(q) + '</span>.'); return; }
+      var html = j.results.map(function (r) {
+        var path = (r.url || '').replace(/^gno\.land\//, '');
+        return '<div class="card" style="margin:8px 0"><span class="pill">' + esc(r.kind || '') + '</span> ' +
+          '<a class="mono" href="https://onyx.testnets.gno.land/' + esc(path) + '">' + esc(r.url || '') + '</a>' +
+          '<div>' + esc(r.title || '') + '</div>' +
+          '<div class="muted">' + esc(r.snippet || '') + '</div>' +
+          '<div class="muted">used by ' + esc(r.users == null ? '—' : r.users) + ' this month · ' + esc(r.imports == null ? '—' : r.imports) + ' imports · ' + esc(r.links == null ? '—' : r.links) + ' links</div>' +
+          '<div class="row" style="margin-top:8px"><button class="secondary" data-target="' + esc(r.url || '') + '">Govern a check on this package</button></div></div>';
+      }).join('');
+      show($('searchOut'), html + '<p class="muted">' + esc(j.attribution || '') + '</p>');
+      Array.prototype.forEach.call($('searchOut').querySelectorAll('button[data-target]'), function (btn) {
+        btn.onclick = function () {
+          btn.disabled = true;
+          callTool('governed_execute', { action: 'query_balance', target: btn.getAttribute('data-target'), input: 'discovery check via Gatahub search', budgetUgnot: 1000 })
+            .then(renderGovern)
+            .catch(function (e) { show($('governOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); })
+            .finally(function () { btn.disabled = false; });
+          document.getElementById('governOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+      });
+    }).catch(function (e) { show($('searchOut'), '<span class="bad">Error: ' + esc(e.message) + '</span>'); });
+  };
+
+  $('btnCopyGnosh').onclick = function () {
+    var t = $('gnoshPre').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { $('btnCopyGnosh').textContent = 'Copied ✓'; });
+  };
+})();
+</script>
+</body>
+</html>
