@@ -7,12 +7,47 @@
  *   node scripts/check-onyx-status.mjs --offline-self-test
  *
  * Distinguishes between:
- *   1. ACTIVE packages/realms (queryable via `vm/qfile` / `vm/qrender` on Onyx).
+ *   1. ACTIVE packages/realms (queryable via `vm/qfile` / `vm/qrender` on Onyx). Each ACTIVE realm's home page is
+ *      also rendered (`vm/qrender`), so a realm that deploys but cannot render shows up here.
  *   2. SUBMITTED_INERT packages/realms (recorded on-chain in `vm/qinertpaths`, awaiting Onyx approver `enablepkg`).
  *   3. NOT_SUBMITTED paths (not yet broadcast at that versioned path).
+ *
+ * Query shapes the Gno v1.8.0 node accepts (gno.land/pkg/sdk/vm/handler.go). A malformed query is not refused with
+ * an error: the handler panics, and Onyx answers `std.InternalError`. That is what "vm/qrender panics the node" was:
+ *   - the query path has no leading slash: `vm/qrender`, `vm/qfile`. `/vm/...` makes the endpoint lookup fail and the
+ *     handler panics "should not happen" (handler.go:145);
+ *   - `vm/qrender` data is `<pkgpath>:<render path>`, with the `:` even for the home page (`gno.land/r/x/realm:`).
+ *     Without it the handler panics "expected <pkgpath>:<path> syntax in query input data" (handler.go:207).
+ * `renderQueryData` and `assertQueryPath` build and check both, so this script never sends either shape.
  */
 
 import assert from 'node:assert/strict';
+
+/** `vm/qrender` input data: `<pkgpath>:<render path>`. The `:` is required, even for the home page. */
+export function renderQueryData(pkgPath, renderPath = '') {
+  const pkg = String(pkgPath || '');
+  if (!/^gno\.land\/r\/[a-z0-9_/]+$/i.test(pkg)) {
+    throw new Error(`renderQueryData: "${pkg}" is not a realm path (gno.land/r/...); only realms declare Render`);
+  }
+  const page = String(renderPath ?? '');
+  if (/[\r\n]/.test(page)) throw new Error('renderQueryData: the render path must be one line');
+  return `${pkg}:${page}`;
+}
+
+/** ABCI query paths are `vm/<endpoint>`; a leading slash makes the Gno node panic instead of answering. */
+export function assertQueryPath(queryPath) {
+  if (!/^vm\/[a-z_]+$/.test(String(queryPath))) {
+    throw new Error(`abci query path "${queryPath}" must look like vm/qfile or vm/qrender (no leading slash)`);
+  }
+  return queryPath;
+}
+
+/** First Markdown heading of a rendered page, or its first non-empty line. */
+export function renderTitle(markdown) {
+  const lines = String(markdown || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const heading = lines.find((s) => s.startsWith('#'));
+  return (heading || lines[0] || '').replace(/^#+\s*/, '');
+}
 
 export function classifyOnyxPathState({ path, qfileData, inertPaths }) {
   const inertSet = new Set(
@@ -40,7 +75,7 @@ async function abciQuery(remote, queryPath, dataStr = '') {
     id: 1,
     method: 'abci_query',
     params: {
-      path: queryPath,
+      path: assertQueryPath(queryPath),
       data: Buffer.from(dataStr, 'utf8').toString('base64'),
     },
   };
@@ -106,6 +141,21 @@ async function main(argv = process.argv.slice(2)) {
     assert.equal(failed.data, '');
     assert.equal(failed.log, 'package not found');
     assert.ok(failed.error);
+
+    // vm/qrender data always carries the ':' (the node panics without it), and only realms render.
+    assert.equal(renderQueryData('gno.land/r/g1example/assurance/v2'), 'gno.land/r/g1example/assurance/v2:');
+    assert.equal(renderQueryData('gno.land/r/g1example/assurance/v2', 'agent/a1'), 'gno.land/r/g1example/assurance/v2:agent/a1');
+    assert.throws(() => renderQueryData('gno.land/p/g1example/assurance/v2'), /not a realm path/);
+    assert.throws(() => renderQueryData('gno.land/r/g1example/assurance:agent/a1'), /not a realm path/);
+    assert.throws(() => renderQueryData(''), /not a realm path/);
+    assert.throws(() => renderQueryData('gno.land/r/g1example/assurance', 'a\nb'), /one line/);
+    // Query paths never start with a slash ('/vm/qfile' makes the node panic "should not happen").
+    assert.equal(assertQueryPath('vm/qrender'), 'vm/qrender');
+    assert.equal(assertQueryPath('vm/qinertpaths'), 'vm/qinertpaths');
+    assert.throws(() => assertQueryPath('/vm/qfile'), /no leading slash/);
+    assert.throws(() => assertQueryPath('vm/qrender/'), /no leading slash/);
+    assert.equal(renderTitle('\n# Arobi Assurance Agent SDK — Evidence Anchor\n\nbody'), 'Arobi Assurance Agent SDK — Evidence Anchor');
+    assert.equal(renderTitle('plain first line\nmore'), 'plain first line');
     console.log(JSON.stringify({ ok: true, selfTest: 'PASS' }));
     return;
   }
@@ -140,9 +190,18 @@ async function main(argv = process.argv.slice(2)) {
     ];
     for (const path of candidates) {
       const qf = await abciQuery(remote, 'vm/qfile', path);
-      packages.push(classifyOnyxPathState({ path, qfileData: qf.error ? qf.log : qf.data, inertPaths: inertResp.data }));
+      const entry = classifyOnyxPathState({ path, qfileData: qf.error ? qf.log : qf.data, inertPaths: inertResp.data });
+      if (entry.status === 'ACTIVE' && path.includes('/r/')) {
+        // Render the realm's home page the way gnoweb does: vm/qrender with "<realm>:".
+        const page = await abciQuery(remote, 'vm/qrender', renderQueryData(path, ''));
+        entry.render = page.error
+          ? { ok: false, error: JSON.stringify(page.error), log: String(page.log).split(/\r?\n/).slice(0, 3).join(' / ') }
+          : { ok: true, title: renderTitle(page.data), bytes: Buffer.byteLength(page.data, 'utf8') };
+      }
+      packages.push(entry);
     }
   }
+  const renderFailures = packages.filter((p) => p.render && !p.render.ok).map((p) => p.path);
 
   console.log(
     JSON.stringify(
@@ -153,11 +212,14 @@ async function main(argv = process.argv.slice(2)) {
         totalInertQueueCount: inertLines.length,
         namespace: namespace || '(pass --namespace <g1...> to inspect specific submitted paths)',
         packages,
+        renderFailures,
       },
       null,
       2
     )
   );
+  // A realm that is ACTIVE but cannot render its home page fails the check.
+  if (renderFailures.length) process.exitCode = 1;
 }
 
 if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || process.argv[1]?.endsWith('check-onyx-status.mjs')) {

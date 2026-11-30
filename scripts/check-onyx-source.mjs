@@ -17,7 +17,9 @@
  * line).
  *
  * Query paths are `vm/qfile` with no leading slash; `/vm/qfile` panics the node
- * (recovered InternalError, handler.go:145).
+ * (recovered InternalError, handler.go:145). The same goes for `vm/qrender`, whose
+ * data also needs the `<realm>:<path>` separator; check-onyx-status.mjs renders each
+ * live realm that way, so this script only has to pin the source.
  */
 
 import assert from 'node:assert/strict';

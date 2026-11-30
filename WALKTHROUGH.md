@@ -57,11 +57,39 @@ node scripts/check-onyx-status.mjs --namespace g1jkstuy23a8e44jvdjajc5gjjry9vwev
 - The first submission (the 2026-11-23 code, unversioned paths) stays live under an earlier namespace. A Gno path is
   immutable once submitted, so the current code is the `/v2` set above (`scripts/deploy-onyx.sh`).
 
+### Rendering the live realms (`vm/qrender`)
+
+`vm/qrender` works on Onyx. Its input data must be `<realm path>:<render path>`, and the `:` is required even for the
+home page:
+
+```bash
+gnokey query vm/qrender --data "gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2:" \
+  --remote https://rpc.onyx.testnets.gno.land
+gnokey query vm/qrender --data "gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2:agent/arobi-demo-agent" \
+  --remote https://rpc.onyx.testnets.gno.land
+```
+
+The earlier note here said `vm/qrender` panics the Onyx node. Both cases traced to the query's shape, not to the
+realms. Gno v1.8.0 (`gno.land/pkg/sdk/vm/handler.go`) panics on a malformed query instead of returning an error, and
+the node answers `std.InternalError`:
+
+| Query | Node | Why |
+| --- | --- | --- |
+| `vm/qrender`, data `gno.land/r/…/assurance/v2:` | renders | the documented shape |
+| `vm/qrender`, data `gno.land/r/…/assurance/v2` (no `:`) | `std.InternalError` | `panic("expected <pkgpath>:<path> syntax in query input data")`, handler.go:207 |
+| `/vm/qrender` or `/vm/qfile` (leading slash) | `std.InternalError` | the endpoint lookup fails and `Query` panics `"should not happen"`, handler.go:145 |
+| `vm/qrender`, data `gno.land/p/…:` (a package) | `vm.NoRenderDeclError` | only realms declare `Render` |
+
+`scripts/check-onyx-status.mjs` now renders the home page of every `ACTIVE` realm with the right shape, and exits
+non-zero if one fails. Its query helpers refuse both malformed shapes (`--offline-self-test` covers them).
+Checked 2026-11-30, block 1,514,634: `r/assurance/v2` and `r/effects/v2` under `g1jkstuy…`, and the 11-23 `r/assurance`
+under `g1jdc6…`, all render.
+
 ### Pinning the deployed source to a commit
 
-`vm/qrender` panics the Onyx node (`std.InternalError`, `vm/handler.go:145`), so the realm is compared by source
-instead: `vm/qfile` returns each file and `scripts/check-onyx-source.mjs` diffs it against a commit, rewriting the
-deployed namespace back to `arobi`, folding CRLF, and ignoring the deployment's `[addpkg]` metadata block.
+A rendered page shows the realm runs; the source pin shows which commit it runs. `vm/qfile` returns each file, and
+`scripts/check-onyx-source.mjs` diffs it against a commit, rewriting the deployed namespace back to `arobi`, folding
+CRLF, and ignoring the deployment's `[addpkg]` metadata block.
 
 ```bash
 node scripts/check-onyx-status.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t
@@ -69,8 +97,8 @@ node scripts/check-onyx-source.mjs --namespace g1jdc6h96he7wf7xfycu6u7wqhv5j762q
                                   --commit 7ecbfa4e076f71f284a547487e1fab70eb494454
 ```
 
-Checked 2026-11-29: all 14 on-chain files (`r/assurance` + `p/assurance`) are byte-identical to `7ecbfa4` — the
-2026-11-23 submission. Note the ABCI query path is `vm/qfile`, with no leading slash; `/vm/qfile` panics.
+Checked 2026-11-29: all 14 on-chain files (`r/assurance` + `p/assurance`) are byte-identical to `7ecbfa4`, the
+2026-11-23 submission. The ABCI query path is `vm/qfile`, with no leading slash.
 
 The `/v2` set under `g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak` is `ACTIVE` (block 1,488,491). All 17 of its files match
 `859abc9` (current `main`) with `--suffix /v2`, which undoes the `deploy-onyx.sh` path rewrites.
