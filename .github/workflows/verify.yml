@@ -15,6 +15,8 @@ jobs:
           node-version: "22"
       - name: Run standalone RFC 6962 verifier, Ullumii/gnosh.ai adapters, & MCP stdio server tests
         run: node --test verifier/verify-evidence.test.mjs verifier/verify-effect.test.mjs adapters/adapters.test.mjs mcp/immaculate-mcp-server.test.mjs
+      - name: Onyx query shapes (vm/qrender data needs "<realm>:", query paths have no leading slash)
+        run: node scripts/check-onyx-status.mjs --offline-self-test
 
   gno-tests-windows:
     runs-on: windows-latest
