@@ -1,0 +1,52 @@
+# Acceptance 8 (Adversarial): outcome digest mismatch puts effect in PARTIAL and holds key,
+# double CloseDemoEffect is refused after PARTIAL and ACCEPTED, and AcceptEffect resolves PARTIAL.
+# scripts/run-effects-txtars.mjs adds the loadpkg lines and the packages.
+
+adduser cleanup 100000000000ugnot
+adduser approver 100000000000ugnot
+
+gnoland start
+
+gnokey maketx call -pkgpath gno.land/r/arobi/assurance -func RegisterAgent -args worker-dig -args 'Worker Dig' -args 1111111111111111111111111111111111111111111111111111111111111111 -args '' -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func SetApprover -args worker-dig -args $approver_user_addr -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+
+# Compute exact DemoDigest("m1", "paid"), approve once, and verify single-use approval.
+gnokey query vm/qeval --data "gno.land/r/arobi/effects.DemoDigest(\"m1\", \"paid\")"
+stdout '\("1128ec7fcafdb6e219b393f2e25b9fce4a80b19d192d572fd1718b5d9e5c8628" string\)'
+
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func ApproveEffect -args worker-dig -args ledger:dig -args 1128ec7fcafdb6e219b393f2e25b9fce4a80b19d192d572fd1718b5d9e5c8628 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test approver
+stdout '\(1 uint64\)'
+
+# Start IRREVERSIBLE effect with approval 1; replay of approval 1 aborts.
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func BeginDemoEffect -args worker-dig -args ledger:dig -args pay-irr -args 1 -args IRREVERSIBLE -args '' -args m1 -args paid -args 20 -args $cleanup_user_addr -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout '\(1 uint64\)'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func BeginDemoEffect -args worker-dig -args ledger:other -args pay-irr-2 -args 1 -args IRREVERSIBLE -args '' -args m2 -args paid -args 20 -args $cleanup_user_addr -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'approval 1 is used'
+
+# Step writes unexpected value -> outcome digest mismatches declared postcondition -> PARTIAL.
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func DemoStep -args 1 -args 1 -args 1 -args wrong -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CloseDemoEffect -args 1 -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout '\("PARTIAL" string\)'
+
+# PARTIAL is held in OpenEffects, holds the key, and refuses double CloseDemoEffect.
+gnokey query vm/qeval --data 'gno.land/r/arobi/effects.OpenEffects()'
+stdout 'id\\":1,'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CloseDemoEffect -args 1 -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'effect 1 is PARTIAL'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func BeginDemoEffect -args worker-dig -args ledger:dig -args pay-irr-next -args 1 -args COMPENSABLE -args undo -args m3 -args ok -args 20 -args $cleanup_user_addr -args 0 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'has open effect 1 \(PARTIAL\)'
+
+# CleanupOwner accepts PARTIAL; double close after ACCEPTED is still refused, and EffectJSON verifies offline.
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func AcceptEffect -args 1 -args 4444444444444444444444444444444444444444444444444444444444444444 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stdout OK!
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CloseDemoEffect -args 1 -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stderr 'effect 1 is ACCEPTED'
+
+gnokey query vm/qeval --data 'gno.land/r/arobi/effects.EffectJSON(1)'
+cp stdout effect_adv2.json
+[exec:node] exec node $WORK/verifier/verify-effect.mjs $WORK/effect_adv2.json
+[exec:node] stdout 'VERIFIED effect life: 4 events, ACCEPTED'
