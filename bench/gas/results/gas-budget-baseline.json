@@ -1,0 +1,61 @@
+{
+  "gnoVersion": "v1.8.0",
+  "maxRegressionPct": 3.0,
+  "marginRationale": "GnoVM gno test gas accounting is deterministic (0.00% jitter across runs for a fixed commit, vs <=0.07% decimal-height drift in full gnoland node logs). A +3.0% ceiling catches regressions smaller than PR #18's MemoryVault batch-purge speedup (-4.31%, 11,910,199 -> 11,396,488) and GeometricMedian16x8Normalized speedup (-8.19%, 31,388,909 -> 28,818,316), as well as AVL anchor regressions, while allowing small error-text or constant tweaks.",
+  "benchmarks": {
+    "p/arobi/assurance::TestBenchGeometricMedian16x8FixedGas": {
+      "category": "geometric-median",
+      "baselineGas": 31388909
+    },
+    "p/arobi/assurance::TestBenchGeometricMedian16x8NormalizedGas": {
+      "category": "geometric-median",
+      "baselineGas": 28818316
+    },
+    "p/arobi/signals::TestGeometricMedianResistsCoordinatedOutlierCluster": {
+      "category": "geometric-median",
+      "baselineGas": 13705658
+    },
+    "p/arobi/assurance::TestMemoryVaultGeometricMedianBatchPurgeAndTrustAutoHalt": {
+      "category": "batch-purge",
+      "baselineGas": 11396488
+    },
+    "p/arobi/assurance::TestBenchFamiliarMemoryAndCapabilityGas": {
+      "category": "batch-purge",
+      "baselineGas": 14788320
+    },
+    "r/arobi/assurance::TestBenchAnchorCheckpoint20Gas": {
+      "category": "anchor",
+      "baselineGas": 77914914
+    },
+    "r/arobi/assurance::TestEndToEndAgentSDKProducesEvidenceAndAnchorsWithGnotFees": {
+      "category": "anchor",
+      "baselineGas": 61690784
+    },
+    "p/arobi/assurance::TestBenchAccumulatorScale250": {
+      "category": "anchor",
+      "baselineGas": 32636865
+    },
+    "r/arobi/effects::TestBenchEffectApproveGas": {
+      "category": "effect-lifecycle",
+      "baselineGas": 3678986
+    },
+    "r/arobi/effects::TestBenchEffectBeginStepCloseCommitGas": {
+      "category": "effect-lifecycle",
+      "baselineGas": 11851964
+    },
+    "r/arobi/effects::TestBenchEffectFenceAbortCompensateGas": {
+      "category": "effect-lifecycle",
+      "baselineGas": 26719049
+    },
+    "r/arobi/effects::TestBenchEffectAcceptAndReleaseKeyGas": {
+      "category": "effect-lifecycle",
+      "baselineGas": 19552017
+    }
+  },
+  "anchorCurveInvariant": {
+    "beforeFile": "bench/gas/results/sdk-anchor-gas-before.json",
+    "afterFile": "bench/gas/results/sdk-anchor-gas-after.json",
+    "maxTailGasAfter": 35000000,
+    "minTailSpeedupX": 10.0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "harness": "gnolang/gno v1.8.0 in-memory node (gen-effects-txtar.mjs)",
+  "package": "gno.land/r/arobi/effects",
+  "txGasUsed": [
+    { "stage": "setup", "op": "RegisterAgent", "step": "register_agent", "gasUsed": 13817173 },
+    { "stage": "setup", "op": "SetApprover", "step": "set_approver", "gasUsed": 12900222 },
+    { "stage": "approve", "op": "ApproveEffect", "step": "approve_effect", "gasUsed": 13874174 },
+    { "stage": "propose+claim (IRREVERSIBLE)", "op": "BeginDemoEffect", "step": "begin_irreversible", "gasUsed": 21582440 },
+    { "stage": "step (commit path)", "op": "DemoStep", "step": "demo_step_commit", "gasUsed": 17247478 },
+    { "stage": "complete", "op": "CloseDemoEffect (COMMITTED)", "step": "close_commit", "gasUsed": 19604013 },
+    { "stage": "propose+claim (COMPENSABLE)", "op": "BeginDemoEffect", "step": "begin_demo_compensable", "gasUsed": 23551017 },
+    { "stage": "step (no-op)", "op": "DemoStep", "step": "demo_step_noop", "gasUsed": 19669535 },
+    { "stage": "fence", "op": "FenceEffect", "step": "fence_effect", "gasUsed": 20039857 },
+    { "stage": "abort", "op": "CloseDemoEffect (ABORTED)", "step": "close_abort", "gasUsed": 22168898 },
+    { "stage": "propose+claim (timeout path)", "op": "BeginDemoEffect", "step": "begin_demo_timeout", "gasUsed": 26006462 },
+    { "stage": "step (partial)", "op": "DemoStep", "step": "demo_step_partial", "gasUsed": 21451027 },
+    { "stage": "timeout_detect", "op": "MarkInDoubt", "step": "mark_in_doubt", "gasUsed": 21004257 },
+    { "stage": "reverse", "op": "CompensateDemo", "step": "compensate_demo", "gasUsed": 30711045 },
+    { "stage": "propose+claim (external)", "op": "BeginEffect", "step": "begin_external", "gasUsed": 28991100 },
+    { "stage": "step (external)", "op": "RecordStep", "step": "record_step", "gasUsed": 22186415 },
+    { "stage": "accept", "op": "AcceptEffect", "step": "accept_effect", "gasUsed": 24954419 },
+    { "stage": "release", "op": "ReleaseKey", "step": "release_key", "gasUsed": 24632040 }
+  ],
+  "vmTestGas": {
+    "TestBenchEffectApproveGas": 3678986,
+    "TestBenchEffectBeginStepCloseCommitGas": 11851964,
+    "TestBenchEffectFenceAbortCompensateGas": 26719049,
+    "TestBenchEffectAcceptAndReleaseKeyGas": 19552017
+  }
+}

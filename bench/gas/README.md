@@ -58,3 +58,71 @@ The scripts measured here:
 |---|---|
 | `sdk_anchor_gas.txtar`, before | `0d1d5487744a818b937e60cb0fa24323effcd66d7206c2a9f53f6021972bc640` |
 | `sdk_anchor_gas.txtar`, after | `6af82dc65bbd3d66cae729c33785a4fd92e2e0451a95fd929217e80dfaeebe86` |
+
+---
+
+## Effect Lifecycle Gas Per Step (`gno.land/r/arobi/effects`)
+
+`r/arobi/effects` replaces the earlier `propose / approve / claim / step / complete or abort` draft with checked, digest-verified lifecycle transitions backed by `LedgerAccumulator` (AVL tree). Below are both the **real single-transaction `GAS USED`** measured on an in-memory Gno `v1.8.0` `gnoland` node (`node bench/gas/gen-effects-txtar.mjs`, raw output in `results/effects-lifecycle-gas.json`) and deterministic **`gno test -v` VM gas** (`gno.land/r/arobi/effects/bench_gas_test.gno`).
+
+### Real Transaction Gas (`gnoland` In-Memory Node, Gno `v1.8.0`)
+
+| Lifecycle Stage | Realm Function | Outcome / Context | Real Tx `GAS USED` |
+|---|---|---|---:|
+| Setup | `SetApprover` | Designate non-owner approver, bump epoch | `12,900,222` |
+| **Approve** | `ApproveEffect` | Mint single-use approval bound to `(agent, key, postcondition)` | `13,874,174` |
+| **Propose + Claim** | `BeginDemoEffect` | `IRREVERSIBLE` start (consumes approval + locks key + appends `START`) | `21,582,440` |
+| **Propose + Claim** | `BeginDemoEffect` | `COMPENSABLE` start (demo keys + locks key + appends `START`) | `23,551,017` |
+| **Propose + Claim** | `BeginEffect` | External `COMPENSABLE` (`downstreamHonoursLive=false`, 15 prior leaves) | `28,991,100` |
+| **Step** | `DemoStep` | Realm-verified step receipt (writes demo state + appends `STEP`) | `17,247,478` |
+| **Step** | `RecordStep` | External agent step receipt (appends `STEP`, 16 prior leaves) | `22,186,415` |
+| **Complete** | `CloseDemoEffect` | Read-back matches `Postcondition` -> `COMMITTED` (frees key) | `19,604,013` |
+| Fence | `FenceEffect` | Blocks further steps, clears `EffectLive` (`FENCE`) | `20,039,857` |
+| **Abort** | `CloseDemoEffect` | Pre-state read-back after fence -> `ABORTED` (frees key) | `22,168,898` |
+| Deadline Expiry | `MarkInDoubt` | Permissionless clock-expiry seal past `StartHeight + DeadlineBlocks` | `21,004,257` |
+| **Reverse** | `CompensateDemo` | Lazy `IN_DOUBT` + child compensation `START` + `COMPENSATE` (3 leaves) | `30,711,045` |
+| Human Accept | `AcceptEffect` | Cleanup owner settles fenced `IN_DOUBT` / `PARTIAL` -> `ACCEPTED` | `24,954,419` |
+| Key Release | `ReleaseKey` | Approver releases held landable key against downstream proof (`RELEASE`) | `24,632,040` |
+
+### GnoVM Unit Gas (`gno test -v ./gno.land/r/arobi/effects`)
+
+| Benchmark Test | Lifecycle Path Covered | GnoVM Gas |
+|---|---|---:|
+| `TestBenchEffectApproveGas` | `RegisterAgent` + `SetApprover` + `ApproveEffect` | `3,678,986` |
+| `TestBenchEffectBeginStepCloseCommitGas` | `BeginEffect` + `RecordStep` + `CloseEffect` (`COMMITTED`) | `11,851,964` |
+| `TestBenchEffectFenceAbortCompensateGas` | `Begin` + `Step` + `MarkInDoubt` + `Fence` + `Compensate` -> `COMPENSATED` | `26,719,049` |
+| `TestBenchEffectAcceptAndReleaseKeyGas` | Landable `Begin` + `Step` + `Close(PARTIAL)` + `AcceptEffect` + `ReleaseKey` | `19,552,017` |
+
+*(Notes: in real-node sequential execution, `LedgerAccumulator` appends grow logarithmically with accumulated realm events, adding ~2–6M gas between leaf 0 and leaf 18; `CompensateDemo` executes 3 accumulator appends in one transaction — lazy `IN_DOUBT`, child `START`, and parent `COMPENSATE`.)*
+
+---
+
+## CI Gas Regression Budget (`results/gas-budget-baseline.json`)
+
+`.github/workflows/verify.yml` runs `node bench/gas/check-gas-budget.mjs` on every push and pull request. A run fails if any tracked benchmark is missing or exceeds `baselineGas * 1.03` (**`+3.0%` regression ceiling**) or if the `sdk-anchor-gas-after.json` scaling invariant degrades.
+
+### Margin Rationale (`+3.0%`)
+- GnoVM's `gno test -v` gas meter has **0.00% run-to-run jitter** for a fixed build (unlike full-node logs, which vary by `<= 0.07%` from decimal block-height string length).
+- PR `#18`'s optimization (`GeometricMedianNormalizedFixed` in `MemoryVault.AuditAndPurgeWithGeometricMedian`) reduced `TestMemoryVaultGeometricMedianBatchPurgeAndTrustAutoHalt` by **4.31%** (`11,910,199 -> 11,396,488`) and `16x8` Geometric Median by **8.19%** (`31,388,909 -> 28,818,316`).
+- A **`+3.0%`** threshold is strict enough to catch reverting either PR `#18` optimization or `AnchorCheckpoint` AVL scaling while leaving minor headroom for benign diagnostic message edits.
+
+### Tracked Benchmarks
+
+| Category | Benchmark | Baseline Gas | Max Allowed (`+3.0%`) |
+|---|---|---:|---:|
+| Geometric Median | `p/arobi/assurance::TestBenchGeometricMedian16x8FixedGas` | `31,388,909` | `32,330,576` |
+| Geometric Median | `p/arobi/assurance::TestBenchGeometricMedian16x8NormalizedGas` | `28,818,316` | `29,682,865` |
+| Geometric Median | `p/arobi/signals::TestGeometricMedianResistsCoordinatedOutlierCluster` | `13,705,658` | `14,116,827` |
+| Batch Purge | `p/arobi/assurance::TestMemoryVaultGeometricMedianBatchPurgeAndTrustAutoHalt` | `11,396,488` | `11,738,382` |
+| Batch Purge | `p/arobi/assurance::TestBenchFamiliarMemoryAndCapabilityGas` | `14,788,320` | `15,231,969` |
+| Anchor & Accumulator | `r/arobi/assurance::TestBenchAnchorCheckpoint20Gas` | `77,914,914` | `80,252,361` |
+| Anchor & Accumulator | `r/arobi/assurance::TestEndToEndAgentSDKProducesEvidenceAndAnchorsWithGnotFees` | `61,690,784` | `63,541,507` |
+| Anchor & Accumulator | `p/arobi/assurance::TestBenchAccumulatorScale250` | `32,636,865` | `33,615,970` |
+| Effect Lifecycle | `r/arobi/effects::TestBenchEffectApproveGas` | `3,678,986` | `3,789,355` |
+| Effect Lifecycle | `r/arobi/effects::TestBenchEffectBeginStepCloseCommitGas` | `11,851,964` | `12,207,522` |
+| Effect Lifecycle | `r/arobi/effects::TestBenchEffectFenceAbortCompensateGas` | `26,719,049` | `27,520,620` |
+| Effect Lifecycle | `r/arobi/effects::TestBenchEffectAcceptAndReleaseKeyGas` | `19,552,017` | `20,138,577` |
+
+```sh
+GNO_SRC=/path/to/gno-v1.8.0 node bench/gas/check-gas-budget.mjs
+```

@@ -1,0 +1,68 @@
+# Acceptance 7 (Adversarial): deadline expiry blocks stalled executor and unauthorized second executor,
+# CleanupOwner takes over via CompensateDemo, reversal runs at most once, and EffectJSON verifies offline.
+# scripts/run-effects-txtars.mjs adds the loadpkg lines and the packages.
+
+adduser cleanup 100000000000ugnot
+adduser second 100000000000ugnot
+
+gnoland start
+
+gnokey maketx call -pkgpath gno.land/r/arobi/assurance -func RegisterAgent -args worker-adv -args 'Worker Adv' -args 1111111111111111111111111111111111111111111111111111111111111111 -args '' -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+
+# Start a 2-step demo effect with a 4-block deadline.
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func BeginDemoEffect -args worker-adv -args ledger:takeover -args tk-1 -args 1 -args COMPENSABLE -args 'restore split' -args k1,k2 -args 10,20 -args 4 -args $cleanup_user_addr -args 0 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout '\(1 uint64\)'
+
+# Step 1 executes within deadline.
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func DemoStep -args 1 -args 1 -args 1 -args 10 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stdout OK!
+
+# Advance 4 blocks via unrelated transfers so height > StartHeight + 4.
+gnokey maketx send -send 1ugnot -to $second_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test cleanup
+gnokey maketx send -send 1ugnot -to $cleanup_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test second
+gnokey maketx send -send 1ugnot -to $second_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test cleanup
+gnokey maketx send -send 1ugnot -to $cleanup_user_addr -gas-fee 130001ugnot -gas-wanted 1300000 -chainid=tendermint_test second
+
+# Clock expired: effect reads IN_DOUBT; stalled executor cannot step or close; second executor cannot hijack.
+gnokey query vm/qeval --data 'gno.land/r/arobi/effects.EffectState(1)'
+stdout '\("IN_DOUBT" string\)'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func DemoStep -args 1 -args 1 -args 2 -args 20 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'passed its deadline height'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CloseDemoEffect -args 1 -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'cleanup owner once it is IN_DOUBT'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func DemoStep -args 1 -args 1 -args 2 -args 20 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test second
+stderr 'executor records its steps'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func FenceEffect -args 1 -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test second
+stderr 'executor or cleanup owner fences it'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func BeginDemoEffect -args worker-adv -args ledger:takeover -args tk-1 -args 2 -args COMPENSABLE -args 'restore split' -args k1,k2 -args 10,20 -args 4 -args $cleanup_user_addr -args 0 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test test1
+stderr 'has open effect 1 \(IN_DOUBT\)'
+
+# CleanupOwner reverses once; concurrent duplicate CompensateDemo is refused.
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CompensateDemo -args 1 -args 10 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stdout '\(2 uint64\)'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CompensateDemo -args 1 -args 10 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stderr 'already has compensation 2 running'
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func DemoStep -args 2 -args 1 -args 1 -args '' -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stdout OK!
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func DemoStep -args 2 -args 1 -args 2 -args '' -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stdout OK!
+gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CloseDemoEffect -args 2 -args 1 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stdout '\("COMMITTED" string\)'
+
+# Reversal executed once: state restored, original COMPENSATED, second CompensateDemo refused.
+gnokey query vm/qeval --data "gno.land/r/arobi/effects.DemoValue(\"k1\")"
+stdout '\("" string\)'
+gnokey query vm/qeval --data 'gno.land/r/arobi/effects.EffectState(1)'
+stdout '\("COMPENSATED" string\)'
+! gnokey maketx call -pkgpath gno.land/r/arobi/effects -func CompensateDemo -args 1 -args 10 -gas-fee 5000001ugnot -gas-wanted 50000000 -chainid=tendermint_test cleanup
+stderr 'is COMPENSATED'
+
+# Offline verifier validates full life (START, STEP, IN_DOUBT, COMPENSATE, COMPENSATED) and catches tampering.
+gnokey query vm/qeval --data 'gno.land/r/arobi/effects.EffectJSON(1)'
+cp stdout effect_adv1.json
+[exec:node] exec node $WORK/verifier/verify-effect.mjs $WORK/effect_adv1.json
+[exec:node] stdout 'VERIFIED effect life: 5 events, COMPENSATED'
+[exec:node] exec node $WORK/verifier/tamper-effect.mjs $WORK/effect_adv1.json $WORK/effect_adv1-tampered.json
+[exec:node] ! exec node $WORK/verifier/verify-effect.mjs $WORK/effect_adv1-tampered.json
+[exec:node] stderr 'NOT VERIFIED'
