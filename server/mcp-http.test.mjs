@@ -142,7 +142,7 @@ test('GET /api/v1/sdk-mcp answers the no-key server-contract JSON', async () => 
   assert.equal(j.server, 'immaculate-sdk-agent-mcp');
   assert.equal(j.version, '1.1.0');
   assert.equal(j.transport, 'streamable-http');
-  assert.equal(j.endpoint, 'https://ullumii.tech/api/v1/sdk-mcp');
+  assert.equal(j.endpoint, 'https://sdk.ullumii.tech/api/v1/sdk-mcp');
   assert.equal(j.authentication.required, false);
   assert.equal(j.tools.length, 13);
   assert.ok(j.tools.includes('gatahub_search'));

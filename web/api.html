@@ -82,19 +82,19 @@
   <div class="card">
     <h2 style="margin-top:0">4. Copy-ready examples</h2>
     <p class="muted">Example A — govern an action over the hosted MCP and save the evidence bundle:</p>
-    <pre id="exA">curl -s https://ullumii.tech/api/v1/sdk-mcp \
+    <pre id="exA">curl -s https://sdk.ullumii.tech/api/v1/sdk-mcp \
   -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"governed_execute","arguments":{"action":"query_balance","target":"gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2","input":"demo agent balance check","budgetUgnot":1000}}}' \
   | tee bundle.json</pre>
     <p class="muted">Example B — verify that bundle (expects <code>"verified": true</code>):</p>
     <pre id="exB"># extract just the bundle from the tools/call answer, then verify it
 jq '.result.structuredContent.bundle' bundle.json > just-bundle.json
-curl -s https://ullumii.tech/api/verify \
+curl -s https://sdk.ullumii.tech/api/verify \
   -H 'content-type: application/json' \
   -d "{\"bundle\": $(cat just-bundle.json)}"</pre>
     <p class="muted">Or verify in one hop with a shareable link: <code>/api/verify?b=&lt;base64url JSON&gt;</code>. The try-it page makes one for every bundle it governs.</p>
     <p class="muted">Gnosh / MCP client one-liner (hosted MCP, Streamable HTTP, 13 governed tools):</p>
-    <pre id="gnoshPre">{"mcpServers":{"immaculate-sdk":{"type":"http","url":"https://ullumii.tech/api/v1/sdk-mcp"}}}</pre>
+    <pre id="gnoshPre">{"mcpServers":{"immaculate-sdk":{"type":"http","url":"https://sdk.ullumii.tech/api/v1/sdk-mcp"}}}</pre>
     <div class="row"><button class="secondary" id="btnCopyGnosh">Copy Gnosh config</button></div>
   </div>
 
@@ -128,11 +128,11 @@ curl -s https://ullumii.tech/api/verify \
 (function () {
   'use strict';
   var params = new URLSearchParams(location.search);
-  var API_BASE = (params.get('api') || window.IMMACULATE_API_BASE || 'https://ullumii.tech').replace(/\/$/, '');
+  var API_BASE = (params.get('api') || window.IMMACULATE_API_BASE || 'https://sdk.ullumii.tech').replace(/\/$/, '');
   document.getElementById('apiBaseNote').textContent = 'API: ' + API_BASE;
   ['exA', 'exB', 'gnoshPre'].forEach(function (id) {
     var el = document.getElementById(id);
-    el.textContent = el.textContent.replaceAll('https://ullumii.tech', API_BASE);
+    el.textContent = el.textContent.replaceAll('https://sdk.ullumii.tech', API_BASE);
   });
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }

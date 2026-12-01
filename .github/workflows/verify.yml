@@ -13,8 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run standalone RFC 6962 verifier, Ullumii/gnosh.ai adapters, MCP stdio server, & gas budget tests
-        run: node --test verifier/verify-evidence.test.mjs verifier/verify-effect.test.mjs adapters/adapters.test.mjs mcp/immaculate-mcp-server.test.mjs bench/gas/check-gas-budget.test.mjs
+      - name: Run standalone RFC 6962 verifier, Ullumii/gnosh.ai adapters, MCP stdio + HTTP servers, & gas budget tests
+        run: node --test verifier/verify-evidence.test.mjs verifier/verify-effect.test.mjs adapters/adapters.test.mjs mcp/immaculate-mcp-server.test.mjs server/mcp-http.test.mjs bench/gas/check-gas-budget.test.mjs
       - name: Onyx query shapes (vm/qrender data needs "<realm>:", query paths have no leading slash)
         run: node scripts/check-onyx-status.mjs --offline-self-test
 

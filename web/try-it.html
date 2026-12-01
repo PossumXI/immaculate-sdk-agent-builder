@@ -106,7 +106,7 @@
   <div class="card">
     <h2 style="margin-top:0">Use it from your own agent</h2>
     <p class="muted">Hosted MCP, Streamable HTTP, 13 governed tools, no key. Add this to Gnosh or any MCP client:</p>
-    <pre id="gnoshPre">{"mcpServers":{"immaculate-sdk":{"type":"http","url":"https://ullumii.tech/api/v1/sdk-mcp"}}}</pre>
+    <pre id="gnoshPre">{"mcpServers":{"immaculate-sdk":{"type":"http","url":"https://sdk.ullumii.tech/api/v1/sdk-mcp"}}}</pre>
     <div class="row">
       <button class="secondary" id="btnCopyGnosh">Copy Gnosh config</button>
       <a href="/api">Free public /api page &rarr;</a>
@@ -128,7 +128,7 @@
   // API base: same host when served by the API host; override with ?api=https://host
   // (GitHub Pages serves this page statically and points at the hosted API).
   var params = new URLSearchParams(location.search);
-  var API_BASE = (params.get('api') || window.IMMACULATE_API_BASE || 'https://ullumii.tech').replace(/\/$/, '');
+  var API_BASE = (params.get('api') || window.IMMACULATE_API_BASE || 'https://sdk.ullumii.tech').replace(/\/$/, '');
   var REALM = 'gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2';
   var GNOWEB = 'https://onyx.testnets.gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2';
   document.getElementById('apiBaseNote').textContent = 'API: ' + API_BASE;

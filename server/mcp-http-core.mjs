@@ -53,9 +53,9 @@ import { searchGatahub } from '../mcp/gatahub-search-tool.mjs';
 export const SERVER_INFO = { name: 'immaculate-sdk-agent-mcp', version: '1.1.0' };
 export const MCP_PROTOCOL_VERSION = '2024-11-05';
 
-// Canonical public MCP path (ullumii.tech, mirror aura-genesis.org); /mcp is
-// a local alias. The /mcp path is already live on the host for another
-// service, so the hosted endpoint is /api/v1/sdk-mcp.
+// Canonical public MCP path, hosted at https://sdk.ullumii.tech (its own site; owner 2026-12-01). /mcp is a
+// local alias only: on aura-genesis.org and ullumii.tech, /mcp and /api/v1/mcp belong to the keyed Immaculate
+// spine, so the hosted endpoint is /api/v1/sdk-mcp.
 export const MCP_PATH = '/api/v1/sdk-mcp';
 export const MCP_PATHS = ['/api/v1/sdk-mcp', '/mcp'];
 
@@ -362,9 +362,8 @@ function mcpServerContract() {
     server: SERVER_INFO.name,
     version: SERVER_INFO.version,
     transport: 'streamable-http',
-    endpoint: 'https://ullumii.tech/api/v1/sdk-mcp',
-    mirror: 'https://aura-genesis.org/api/v1/sdk-mcp',
-    docs: 'https://ullumii.tech/api',
+    endpoint: 'https://sdk.ullumii.tech/api/v1/sdk-mcp',
+    docs: 'https://sdk.ullumii.tech/api',
     protocolVersions: [MCP_PROTOCOL_VERSION],
     authentication: { required: false, note: 'Free, open, no key, no signup. Writes are fail-closed; wallet signing happens client-side, never on the server.' },
     tools: TOOLS.map((t) => t.name),
