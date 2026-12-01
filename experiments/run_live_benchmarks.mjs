@@ -10,6 +10,11 @@
  *
  * Strictly public-safe: never prints internal hostnames, local machine paths, or private keys.
  * Writes `experiments/live_benchmarks.json` and `experiments/LIVE_BENCHMARKS.md`.
+ *
+ * NOTE: the committed LIVE_BENCHMARKS.md / live_benchmarks.json are the V1
+ * benchmark records (2026-11-23 submission, namespace g1jdc6...) - historical,
+ * do not rewrite by hand. Re-running this suite measures the live v2
+ * deployment (namespace g1jkstuy...) and overwrites them.
  */
 
 import fs from 'node:fs';

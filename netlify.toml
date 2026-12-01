@@ -1,0 +1,37 @@
+# Netlify deploy for the Immaculate SDK agent builder HTTP surface.
+# NEW file (Lane B). Destination in repo: netlify.toml (repo root).
+# Static web/ publishes as the site; server/netlify-function.mjs serves
+# /api/v1/sdk-mcp + /api/* (and /health). `netlify deploy --prod` ships it.
+# NOTE: /api (the page) is a static file (web/api.html); /api/* (JSON) is
+# the function. The redirect below only matches /api/<something>, so the
+# page and the JSON endpoints do not collide. /api/v1/sdk-mcp matches both
+# the explicit rule and /api/*; the explicit rule documents the endpoint.
+
+[build]
+  publish = "web"
+  functions = "server"
+
+[[redirects]]
+  from = "/api/v1/sdk-mcp"
+  to = "/.netlify/functions/netlify-function"
+  status = 200
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/netlify-function"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/netlify-function"
+  status = 200
+
+[[redirects]]
+  from = "/try"
+  to = "/try-it.html"
+  status = 200
+
+[[redirects]]
+  from = "/api"
+  to = "/api.html"
+  status = 200

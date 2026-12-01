@@ -4,6 +4,8 @@
 
 All measurements below were collected against **real running systems** — live Gno.land Onyx Testnet (`onyx-1`) RPC, real Node.js `node:crypto` X25519+ChaCha20-Poly1305, live stdio MCP JSON-RPC 2.0 server, and a live sovereign local GPU serving `Inkling-2-Mini-Uncensored` (`llama.cpp b12648`).
 
+> **V1 benchmark records (2026-11-23 submission):** the measurements below were taken against the v1 deployment under namespace `g1jdc6h96he7wf7xfycu6u7wqhv5j762qtxu5k5t`. They are the historical record of that submission - do not rewrite them. The live v2 deployment is under `g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak` (see `scripts/check-onyx-status.mjs --namespace g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`).
+
 ---
 
 ## 1. Live Gno.land Onyx Testnet (`onyx-1`) RPC & Real Deployment Gas
