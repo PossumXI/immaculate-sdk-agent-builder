@@ -1,7 +1,7 @@
 // Live smoke checks for the hosted Immaculate SDK HTTP surface (Lane B).
 // NEW file (Lane B). Destination in repo: scripts/smoke-http-live.mjs
 // NOT part of CI. Run once, after deploy, against the live host:
-//   node scripts/smoke-http-live.mjs https://ullumii.tech
+//   node scripts/smoke-http-live.mjs https://sdk.ullumii.tech
 //   node scripts/smoke-http-live.mjs http://127.0.0.1:8788
 // Exits non-zero on any failure. Hits the live Onyx RPC and Gatahub, so it
 // needs the network and takes ~10-20 s. Every check prints PASS/FAIL.

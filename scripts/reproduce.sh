@@ -110,10 +110,11 @@ if node --test verifier/verify-evidence.test.mjs \
              verifier/verify-effect.test.mjs \
              adapters/adapters.test.mjs \
              mcp/immaculate-mcp-server.test.mjs \
+             server/mcp-http.test.mjs \
              bench/gas/check-gas-budget.test.mjs; then
-  ok "node --test (verifier, adapters, MCP server, gas budget)"
+  ok "node --test (verifier, adapters, MCP stdio + HTTP servers, gas budget)"
 else
-  bad "node --test (verifier, adapters, MCP server, gas budget)"
+  bad "node --test (verifier, adapters, MCP stdio + HTTP servers, gas budget)"
 fi
 
 log "Stage 2/4  Gno lint + unit tests"
