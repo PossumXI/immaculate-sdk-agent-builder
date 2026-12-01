@@ -105,27 +105,36 @@ else
   ok "gno ${GNO_VERSION} at ${GNO_FOUND}"
 fi
 
-log "Stage 1/3  Node module tests"
+log "Stage 1/4  Node module tests"
 if node --test verifier/verify-evidence.test.mjs \
+             verifier/verify-effect.test.mjs \
              adapters/adapters.test.mjs \
-             mcp/immaculate-mcp-server.test.mjs; then
-  ok "node --test (verifier, adapters, MCP server)"
+             mcp/immaculate-mcp-server.test.mjs \
+             bench/gas/check-gas-budget.test.mjs; then
+  ok "node --test (verifier, adapters, MCP server, gas budget)"
 else
-  bad "node --test (verifier, adapters, MCP server)"
+  bad "node --test (verifier, adapters, MCP server, gas budget)"
 fi
 
-log "Stage 2/3  Gno lint + unit tests"
+log "Stage 2/4  Gno lint + unit tests"
 if bash scripts/run-gno-tests.sh; then
   ok "gno lint + tests (signals, assurance, realm, examples)"
 else
   bad "gno lint + tests (signals, assurance, realm, examples)"
 fi
 
-log "Stage 3/3  Pre-registered experiments E1-E14"
+log "Stage 3/4  Pre-registered experiments E1-E14"
 if node experiments/run_experiments.mjs && node experiments/check-verdicts.mjs; then
   ok "experiments E1-E14 + verdict check"
 else
   bad "experiments E1-E14 + verdict check"
+fi
+
+log "Stage 4/4  CI gas regression budget"
+if node bench/gas/check-gas-budget.mjs; then
+  ok "CI gas regression budget (geometric median, batch purge, anchor, effects)"
+else
+  bad "CI gas regression budget (geometric median, batch purge, anchor, effects)"
 fi
 
 log "Summary"
