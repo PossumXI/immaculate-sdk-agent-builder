@@ -17,7 +17,7 @@
 // IMMACULATE_RPC, IMMACULATE_RATE_MCP_PER_MIN, IMMACULATE_RATE_API_PER_MIN,
 // IMMACULATE_RATE_SEARCH_PER_MIN.
 
-import { handleRequest, MAX_BODY_BYTES } from './mcp-http-core.mjs';
+import { handleRequest, MAX_BODY_BYTES, securityHeaders } from './mcp-http-core.mjs';
 
 export default async (req) => {
   const url = new URL(req.url);
@@ -31,7 +31,7 @@ export default async (req) => {
     if (text.length > MAX_BODY_BYTES) {
       return new Response(JSON.stringify({ ok: false, error: `Request body over ${MAX_BODY_BYTES} bytes` }), {
         status: 413,
-        headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+        headers: { ...securityHeaders(), 'content-type': 'application/json', 'access-control-allow-origin': '*' },
       });
     }
     bodyText = text;
