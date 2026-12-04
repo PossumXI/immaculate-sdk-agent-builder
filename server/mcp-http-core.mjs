@@ -85,9 +85,20 @@ export function defaultLimits() {
   };
 }
 
-// --- CORS (open) ----------------------------------------------------------
+// --- CORS (open) & security headers ---------------------------------------
+export const HSTS_HEADER = 'max-age=63072000; includeSubDomains; preload';
+
+export function securityHeaders() {
+  return {
+    'strict-transport-security': HSTS_HEADER,
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+  };
+}
+
 export function corsHeaders() {
   return {
+    ...securityHeaders(),
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET, POST, OPTIONS',
     'access-control-allow-headers': 'content-type, mcp-session-id, mcp-protocol-version',

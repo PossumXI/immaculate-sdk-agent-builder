@@ -246,3 +246,22 @@ test('unknown route is 404 JSON', async () => {
   assert.equal(res.status, 404);
   assert.equal(JSON.parse(res.body).ok, false);
 });
+
+test('all HTTP responses include PQC/transport hardening HSTS, nosniff, and referrer headers', async () => {
+  const expectedHsts = 'max-age=63072000; includeSubDomains; preload';
+  for (const res of [
+    await req({ path: '/health' }),
+    await req({ path: '/api/v1/sdk-mcp' }),
+    await req({ method: 'OPTIONS', path: '/api/v1/sdk-mcp' }),
+    await req({ path: '/nope' }),
+    await req({
+      method: 'POST', path: '/api/v1/sdk-mcp',
+      headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+      bodyText: mcpBody('ping'),
+    }),
+  ]) {
+    assert.equal(res.headers['strict-transport-security'], expectedHsts);
+    assert.equal(res.headers['x-content-type-options'], 'nosniff');
+    assert.equal(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+  }
+});
