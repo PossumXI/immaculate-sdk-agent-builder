@@ -81,9 +81,30 @@ check('GET /api/passport reads the demo passport', passport.status === 200 && ty
 const checkpoint = await fetchJson(`${BASE}/api/checkpoint?id=1`);
 check('GET /api/checkpoint?id=1 reads checkpoint #1', checkpoint.status === 200 && typeof checkpoint.json?.markdown === 'string', `HTTP ${checkpoint.status}`);
 
-for (const page of ['/try', '/api']) {
+for (const page of ['/', '/try', '/api']) {
   const res = await fetchJson(`${BASE}${page}`);
   check(`GET ${page} serves HTML`, res.status === 200 && res.text.includes('<html'), `HTTP ${res.status}`);
+  if (page === '/') {
+    const hsts = res.headers.get('strict-transport-security') || '';
+    const xfo = (res.headers.get('x-frame-options') || '').toUpperCase();
+    const csp = res.headers.get('content-security-policy') || '';
+    const nosniff = (res.headers.get('x-content-type-options') || '').toLowerCase();
+    const ref = res.headers.get('referrer-policy') || '';
+    const perms = res.headers.get('permissions-policy') || '';
+    const coop = res.headers.get('cross-origin-opener-policy') || '';
+    check(
+      'GET / carries hardened security headers (HSTS, nosniff, XFO, CSP, Referrer, Permissions, COOP)',
+      hsts.includes('max-age=63072000')
+        && nosniff === 'nosniff'
+        && xfo === 'DENY'
+        && csp.includes("frame-ancestors 'none'")
+        && csp.includes("object-src 'none'")
+        && ref === 'strict-origin-when-cross-origin'
+        && perms.includes('camera=()')
+        && coop === 'same-origin',
+      `xfo=${xfo || 'MISSING'} csp=${csp ? 'present' : 'MISSING'} perms=${perms ? 'present' : 'MISSING'} coop=${coop || 'MISSING'}`,
+    );
+  }
 }
 
 if (failures) {
