@@ -87,12 +87,20 @@ export function defaultLimits() {
 
 // --- CORS (open) & security headers ---------------------------------------
 export const HSTS_HEADER = 'max-age=63072000; includeSubDomains; preload';
+export const X_FRAME_OPTIONS_HEADER = 'DENY';
+export const PERMISSIONS_POLICY_HEADER = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
+export const COOP_HEADER = 'same-origin';
+export const API_CSP_HEADER = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 export function securityHeaders() {
   return {
     'strict-transport-security': HSTS_HEADER,
     'x-content-type-options': 'nosniff',
+    'x-frame-options': X_FRAME_OPTIONS_HEADER,
     'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': PERMISSIONS_POLICY_HEADER,
+    'cross-origin-opener-policy': COOP_HEADER,
+    'content-security-policy': API_CSP_HEADER,
   };
 }
 

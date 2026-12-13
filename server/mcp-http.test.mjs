@@ -7,6 +7,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { handleRequest, REALM_ASSURANCE } from './mcp-http-core.mjs';
 
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
@@ -247,7 +249,7 @@ test('unknown route is 404 JSON', async () => {
   assert.equal(JSON.parse(res.body).ok, false);
 });
 
-test('all HTTP responses include PQC/transport hardening HSTS, nosniff, and referrer headers', async () => {
+test('all HTTP responses include transport, clickjacking, and CSP hardening headers', async () => {
   const expectedHsts = 'max-age=63072000; includeSubDomains; preload';
   for (const res of [
     await req({ path: '/health' }),
@@ -262,6 +264,24 @@ test('all HTTP responses include PQC/transport hardening HSTS, nosniff, and refe
   ]) {
     assert.equal(res.headers['strict-transport-security'], expectedHsts);
     assert.equal(res.headers['x-content-type-options'], 'nosniff');
+    assert.equal(res.headers['x-frame-options'], 'DENY');
     assert.equal(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+    assert.equal(res.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    assert.equal(res.headers['cross-origin-opener-policy'], 'same-origin');
+    assert.equal(res.headers['content-security-policy'], "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
   }
+});
+
+test('netlify.toml pins hardened security headers for sdk.ullumii.tech static pages', () => {
+  const toml = readFileSync(fileURLToPath(new URL('../netlify.toml', import.meta.url)), 'utf8');
+  assert.match(toml, /Strict-Transport-Security\s*=\s*"max-age=63072000; includeSubDomains; preload"/);
+  assert.match(toml, /X-Content-Type-Options\s*=\s*"nosniff"/);
+  assert.match(toml, /X-Frame-Options\s*=\s*"DENY"/);
+  assert.match(toml, /Referrer-Policy\s*=\s*"strict-origin-when-cross-origin"/);
+  assert.match(toml, /Permissions-Policy\s*=\s*"camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\)"/);
+  assert.match(toml, /Cross-Origin-Opener-Policy\s*=\s*"same-origin"/);
+  assert.match(toml, /Content-Security-Policy\s*=\s*"[^"]*frame-ancestors 'none'[^"]*"/);
+  assert.match(toml, /Content-Security-Policy\s*=\s*"[^"]*object-src 'none'[^"]*"/);
+  assert.match(toml, /Content-Security-Policy\s*=\s*"[^"]*https:\/\/rpc\.onyx\.testnets\.gno\.land[^"]*"/);
+  assert.match(toml, /Content-Security-Policy\s*=\s*"[^"]*https:\/\/rpc\.gno\.land[^"]*"/);
 });
