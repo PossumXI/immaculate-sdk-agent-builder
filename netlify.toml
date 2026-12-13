@@ -9,7 +9,10 @@
 
 [build]
   publish = "web"
-  functions = "server"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
 
 [[redirects]]
   from = "/api/v1/sdk-mcp"
