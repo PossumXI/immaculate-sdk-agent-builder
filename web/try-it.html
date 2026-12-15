@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" sizes="32x32" href="brand/tile-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="brand/tile-180.png" />
 <title>Try it — Govern an agent action on gno.land · Immaculate SDK</title>
 <meta name="description" content="Search tells agents what's on gno.land. Immaculate is the authorization and evidence gate that decides whether an agent may act, and leaves a proof on Onyx. Govern one action here, in 10 seconds, no wallet, no key." />
 <link rel="canonical" href="https://sdk.ullumii.tech/try-it" />
@@ -31,6 +33,11 @@
   .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
   .stripe { height: 6px; background: linear-gradient(90deg, #ff2d95, #ffe34d, #2de2ff, #5cff7a); border-radius: 3px; }
   h1 { font-size: 2rem; line-height: 1.15; margin: 18px 0 6px; }
+    /* The product's element tile beside its name (Arobi's chart). */
+    .title-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px; margin:18px 0 8px; }
+    .title-row h1 { margin:0; }
+    .title-row .tile { display:block; flex:none; border-radius:12.5%;
+      box-shadow:0 0 0 1px rgba(138,107,255,.16),0 18px 50px -24px rgba(138,107,255,.6); }
   h1 .spectrum { background: linear-gradient(90deg, #ff2d95, #ffe34d, #2de2ff, #5cff7a); -webkit-background-clip: text; background-clip: text; color: transparent; }
   h2 { font-size: 1.25rem; margin: 34px 0 8px; }
   p.lede { font-size: 1.1rem; color: #cfcfe0; margin: 6px 0 18px; }
@@ -61,7 +68,10 @@
 <body>
 <div class="wrap">
   <div class="stripe" aria-hidden="true"></div>
-  <h1><span class="spectrum">Immaculate</span> SDK — try it in 10 seconds</h1>
+  <div class="title-row">
+    <img class="tile" src="brand/tile.png" width="76" height="76" alt="Immaculate: element 6 Im in Arobi's chart" decoding="async" />
+    <h1><span class="spectrum">Immaculate</span> SDK — try it in 10 seconds</h1>
+  </div>
   <p class="lede">Search tells agents what&rsquo;s on gno.land. Immaculate is the authorization and evidence gate that decides whether an agent may act, and leaves a proof on Onyx.</p>
   <p class="lede"><strong>One useful thing, right now:</strong> govern an agent action on the live Onyx realm and get a verifiable evidence bundle. No wallet. No key. No signup. Nothing is written on chain by this page — the action is governed and evidenced locally; anchoring it on chain is your signed transaction, built for you, never submitted by us.</p>
 
