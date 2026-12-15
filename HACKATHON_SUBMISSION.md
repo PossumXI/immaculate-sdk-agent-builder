@@ -2,6 +2,21 @@
 
 *(100% compliant with official Gnome Tavern Hackathon | Gno.land rules: no `"Gno"` prefix in Build Name, public MIT repository, genuine Gno packages + stateful realm submitted on `onyx-1`, verified scientific & live public benchmarks, zero private wallet/proprietary disclosures.)*
 
+
+## Mainnet deployment (gnoland-1)
+
+Deployed 2026-12-15 from the same source and deployer key as `onyx-1` (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`, which
+becomes the realms' operator in `init()`):
+
+| Path | Block | Tx |
+| --- | --- | --- |
+| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/signals/v2` | 2,295,204 | `UoSy1UkXC9z3//Rf8Hv+Cn5LYDwc7NR7EoUC6B9897c=` |
+| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,295,206 | `CMN9tYG6VT1EvG7IKX4QivOjfXfm+1Qq7YokMNDL3qg=` |
+| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,295,210 | `rxuRuXodfYpJWIsJzpD/A81OnZb2yVwtVb5C02TXhRI=` |
+| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2` | 2,295,222 | `tKyPkuKevp3p/tubpZBPCGaekUD8eEMDLdDakGJYKkI=` |
+
+Live at [gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2) once mainnet GPAS publishes it.
+
 ---
 
 ## Copy-Paste DoraHacks `Create a new Build` Fields
