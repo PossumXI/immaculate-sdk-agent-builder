@@ -3,9 +3,9 @@
 *(100% compliant with official Gnome Tavern Hackathon | Gno.land rules: no `"Gno"` prefix in Build Name, public MIT repository, genuine Gno packages + stateful realm submitted on `onyx-1`, verified scientific & live public benchmarks, zero private wallet/proprietary disclosures.)*
 
 
-## Mainnet deployment (gnoland-1)
+## Mainnet (gnoland-1): submitted, not enabled yet
 
-Deployed 2026-12-15 from the same source and deployer key as `onyx-1` (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`, which
+Submitted 2026-12-15 from the same source and deployer key as `onyx-1` (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`, which
 becomes the realms' operator in `init()`):
 
 | Path | Block | Tx |
@@ -15,7 +15,12 @@ becomes the realms' operator in `init()`):
 | `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,295,210 | `rxuRuXodfYpJWIsJzpD/A81OnZb2yVwtVb5C02TXhRI=` |
 | `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2` | 2,295,222 | `tKyPkuKevp3p/tubpZBPCGaekUD8eEMDLdDakGJYKkI=` |
 
-Live at [gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2) once mainnet GPAS publishes it.
+**These are not live yet.** Mainnet takes a storage deposit of 100 ugnot per stored byte when GPAS enables a package, and
+the deposits for these are not funded yet (about 5.6 GNOT for `p/signals`, 15.8 for `p/assurance`, 7.2 for
+`r/assurance` and 9.0 for `r/effects`). Until then gnoweb answers "Not Yet Enabled" for these paths, and
+https://gpas.gno.land/ shows their state.
+
+What is live and checkable today is the Onyx testnet deployment below: all four paths passed GPAS there.
 
 ---
 
