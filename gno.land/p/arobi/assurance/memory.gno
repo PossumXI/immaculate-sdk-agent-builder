@@ -245,21 +245,21 @@ func CosineFixed(u, w []int64) (int64, error) {
 func NormalizeTerms(text string) []string {
 	low := strings.ToLower(text)
 	var tokens []string
-	var cur []byte
+	var word []byte
 	for i := 0; i < len(low); i++ {
 		c := low[i]
 		isAlnum := (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'
 		if isAlnum {
-			cur = append(cur, c)
-		} else if len(cur) > 0 {
-			if len(cur) >= 2 {
-				tokens = appendUniqueTerm(tokens, string(cur))
+			word = append(word, c)
+		} else if len(word) > 0 {
+			if len(word) >= 2 {
+				tokens = appendUniqueTerm(tokens, string(word))
 			}
-			cur = cur[:0]
+			word = word[:0]
 		}
 	}
-	if len(cur) >= 2 {
-		tokens = appendUniqueTerm(tokens, string(cur))
+	if len(word) >= 2 {
+		tokens = appendUniqueTerm(tokens, string(word))
 	}
 	return tokens
 }
@@ -550,13 +550,13 @@ func (v *MemoryVault) RetrieveTopK(
 
 	// Sort scored memories deterministically by FinalFixed desc, DenseFixed desc, ID asc.
 	for i := 1; i < len(scored); i++ {
-		cur := scored[i]
+		item := scored[i]
 		j := i - 1
-		for j >= 0 && scoredLess(scored[j], cur) {
+		for j >= 0 && scoredLess(scored[j], item) {
 			scored[j+1] = scored[j]
 			j--
 		}
-		scored[j+1] = cur
+		scored[j+1] = item
 	}
 
 	if k > len(scored) {
