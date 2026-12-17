@@ -38,3 +38,6 @@ Keep these unchanged:
 
 - Current `gno` master uses `gnomod.toml` (`gno mod init` writes `module` plus `gno = "0.9"`).
 - The root `gnowork.toml` enables `gno test ./...` and `gnodev .` so local packages and the realm resolve together.
+- gno.land mainnet (gnoland-1) runs gno v1.9.0 since 2026-12-15. Before any mainnet deploy, run
+  `scripts/check-mainnet-gno.sh <namespace> <version>` with a build of that tag: it lints the packages staged exactly as
+  the deploy stages them. v1.9.0 reserves `cur` for the first parameter of a crossing function (#38).
