@@ -3,24 +3,26 @@
 *(100% compliant with official Gnome Tavern Hackathon | Gno.land rules: no `"Gno"` prefix in Build Name, public MIT repository, genuine Gno packages + stateful realm submitted on `onyx-1`, verified scientific & live public benchmarks, zero private wallet/proprietary disclosures.)*
 
 
-## Mainnet (gnoland-1): submitted, not enabled yet
+## Mainnet (gnoland-1): live
 
-Submitted 2026-12-15 from the same source and deployer key as `onyx-1` (`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`, which
-becomes the realms' operator in `init()`):
+All four paths passed GPAS and are enabled on gnoland-1 (2026-12-17), from the same source and deployer key as `onyx-1`
+(`g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak`, which becomes the realms' operator in `init()`). The enabled submissions:
 
-| Path | Block | Tx |
-| --- | --- | --- |
-| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/signals/v2` | 2,295,204 | `UoSy1UkXC9z3//Rf8Hv+Cn5LYDwc7NR7EoUC6B9897c=` |
-| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,295,206 | `CMN9tYG6VT1EvG7IKX4QivOjfXfm+1Qq7YokMNDL3qg=` |
-| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,295,210 | `rxuRuXodfYpJWIsJzpD/A81OnZb2yVwtVb5C02TXhRI=` |
-| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2` | 2,295,222 | `tKyPkuKevp3p/tubpZBPCGaekUD8eEMDLdDakGJYKkI=` |
+| Path | Block | Tx | Open |
+| --- | --- | --- | --- |
+| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/signals/v2` | 2,337,143 | `LAqRTBp/6k/yGKyZC4pvCVS0jT3avEA4kzAaIZoDqHk=` | [gnoweb](https://gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/signals/v2) |
+| `gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,339,339 | `nhyw8q8wtaQar6OXz1dzXaikBhappw24eAwqHOj+c0w=` | [gnoweb](https://gno.land/p/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2) |
+| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2` | 2,337,147 | `GLuWHy6/fPU4G0M84tNbDsbSg6bzPaRcqVaVuW5picE=` | [gnoweb](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/assurance/v2) |
+| `gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2` | 2,337,149 | `ayT77eTdtOrBqafg7VZsTNVOLrpE+EI14+jZg4weMQQ=` | [gnoweb](https://gno.land/r/g1jkstuy23a8e44jvdjajc5gjjry9vwevmkvmdak/effects/v2) |
 
-**These are not live yet.** Mainnet takes a storage deposit of 100 ugnot per stored byte when GPAS enables a package, and
-the deposits for these are not funded yet (about 5.6 GNOT for `p/signals`, 15.8 for `p/assurance`, 7.2 for
-`r/assurance` and 9.0 for `r/effects`). Until then gnoweb answers "Not Yet Enabled" for these paths, and
-https://gpas.gno.land/ shows their state.
+Mainnet moved to gno v1.9.0 on 2026-12-15, which reserves `cur` for the first parameter of a crossing function. The first
+`p/assurance/v2` submission named two locals `cur` and was refused at enable; #38 renamed them, and the fix enabled at
+the same path. `scripts/check-mainnet-gno.sh` now lints the packages, staged exactly as deployed, with mainnet's gno
+before any mainnet deploy (#39).
 
-What is live and checkable today is the Onyx testnet deployment below: all four paths passed GPAS there.
+The submissions of 2026-12-15 (blocks 2,295,204 to 2,295,222) were parked by GPAS for their storage deposits and were
+superseded by the ones above.
+
 
 ---
 
@@ -66,7 +68,7 @@ What is live and checkable today is the Onyx testnet deployment below: all four 
 
 | Criterion (Weight) | What Judges Can Verify Immediately |
 | --- | --- |
-| **Technical Quality (40%)** | Zero-float fixed-point Gno (`Scale = 1,000,000`), `gno lint` = 0, `42/42` real Gno v1.8.0 unit tests + `6/6` `r/arobi/effects` acceptance txtars, `20/20` Node tests (offline verifiers, real `gnosh.ai` stream capture, `Ullumii`/Local-LLM adapters, live stdio MCP server), green Ubuntu + Windows CI. |
+| **Technical Quality (40%)** | Zero-float fixed-point Gno (`Scale = 1,000,000`), `gno lint` = 0, `42/42` real Gno unit tests (v1.8.0 and v1.9.0, the version mainnet runs) + `6/6` `r/arobi/effects` acceptance txtars, `20/20` Node tests (offline verifiers, real `gnosh.ai` stream capture, `Ullumii`/Local-LLM adapters, live stdio MCP server), green Ubuntu + Windows CI. |
 | **User Appeal (20%)** | Fluent `NewAgentBuilder` & `BuildFamiliar` DX, `gnoweb` explorer (`/`, `/demo`, `/familiar`, `/benchmarks`), plus interactive browser verifier & MemoryVault playground (`web/index.html`). |
 | **Creativity (20%)** | Checked-not-asserted `r/arobi/effects` partial-effect lifecycle, `17.8×` flat-gas AVL storage, Wildberger rational quadrance (`-48.7%` gas), `AR(1)` prewhitened `Hampel-CUSUM`, Overlap-Weighted Hybrid RRF `MemoryVault` (`100%` Top-1 / `0%` poison), and sovereign local GPU governance. |
 | **Docs & Demo (20%)** | `README.md`, `WALKTHROUGH.md` (with scope & attribution boundaries + 3/6-month retention plan), `CONTRIBUTORS.md`, `experiments/PROTOCOL.md`, `experiments/RESULTS.md` (`E1–E14`, `27/27` verdicts), and `experiments/LIVE_BENCHMARKS.md`. |
